@@ -1,0 +1,2 @@
+[admins]
+__COUCHDB_USER__ = __COUCHDB_PASSWORD__

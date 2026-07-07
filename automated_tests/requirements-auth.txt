@@ -1,0 +1,9 @@
+# Extra deps needed ONLY to run auth_concurrency_test.py locally (outside the
+# mcp container). auth.py imports joserfc + the mcp SDK; httpx is already in
+# requirements.txt. Kept separate so these do NOT leak into the tools image,
+# which installs requirements.txt but has no reason to carry the MCP auth stack.
+#   python3 -m venv automated_tests/.venv
+#   automated_tests/.venv/bin/pip install -r automated_tests/requirements.txt -r automated_tests/requirements-auth.txt
+#   automated_tests/.venv/bin/python automated_tests/auth_concurrency_test.py
+joserfc>=1.0.0
+mcp[cli]>=1.12.0

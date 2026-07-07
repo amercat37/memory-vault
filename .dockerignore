@@ -1,0 +1,12 @@
+# Keep build contexts lean and safe. Both images build from the repo root
+# (tools always has; mcp now does too, to bake in automated_tests/auth_concurrency_test.py).
+# Nothing listed here is COPYed by either Dockerfile, so excluding it changes
+# no image contents — it only keeps the context sent to the daemon small and
+# never ships host secrets or local virtualenvs into an image.
+.git
+**/.venv
+**/__pycache__
+**/*.pyc
+**/*.pyo
+**/.pytest_cache
+secrets/

@@ -1,0 +1,10 @@
+[chttpd]
+bind_address = 0.0.0.0
+enable_cors = true
+port = 5984
+require_valid_user_except_for_up = true
+[cors]
+origins = __COUCHDB_CORS_ORIGINS__
+credentials = true
+methods = GET, PUT, POST, HEAD, DELETE
+headers = accept, authorization, content-type, origin, referer

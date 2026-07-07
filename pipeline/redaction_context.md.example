@@ -1,0 +1,44 @@
+# Redaction Context
+
+This note holds the **known secrets / PII** that the sanitize pipeline **always** redacts from
+your notes before they are embedded — the specific names, addresses, account numbers, phone
+numbers, and passwords it can't be expected to guess.
+
+**Where this file goes:** copy it into your `private-vault` as `Pipeline/redaction_context.md`
+(rename — drop the `.example`). It lives **only** in `private-vault`, which is never embedded or
+searched. Every value is stored **encrypted** (AES-256-GCM), so it's safe even though it syncs
+through CouchDB like any other note.
+
+## How to add an entry
+
+Never type a secret in plaintext here. Generate each line with the interactive encrypter, which
+reads the key from `pipeline/redaction_key.txt`:
+
+```bash
+docker exec -it memory-vault-tools python3 tools/encrypt_pii.py
+```
+
+It prompts for the value (and an optional label) and prints a line like the ones below — paste
+it under the `## Entries` heading. Each entry is one line starting with `- ` (hyphen, space);
+the text after `#` is a plaintext comment for your own reference (it is **not** redacted and is
+**not** used for matching). The pipeline reads every `- ` line, so a wrong bullet (`*`) or a
+missing space after the dash is silently skipped.
+
+An entry looks like this — **these are fake and will not decrypt; do not paste them:**
+
+```text
+- QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVowMTIzNDU2Nzg5  # home address
+- YWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXpBQkNERUZHSElK  # primary phone number
+```
+
+To read a stored line back:
+
+```bash
+docker exec memory-vault-tools python3 tools/decrypt_pii.py "<base64-encrypted-value>"
+```
+
+> **Fail-closed:** if any entry fails to decrypt (wrong/rotated key, or a corrupted line), the
+> sanitize run stops with a FATAL error rather than silently embedding un-redacted notes. That's
+> why this example ships with an **empty** entry list — add your own encrypted lines below.
+
+## Entries

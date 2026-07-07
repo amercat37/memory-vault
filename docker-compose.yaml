@@ -1,0 +1,107 @@
+services:
+  couchdb:
+    image: couchdb:3.4
+    container_name: memory-vault-couchdb
+    restart: unless-stopped
+    volumes:
+      - ${COUCHDB_DATA}:/opt/couchdb/data
+      - ${COUCHDB_CONFIG}:/opt/couchdb/etc/local.d
+    ports:
+      - "5984:5984"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5984/_up"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+  ollama:
+    image: ollama/ollama:latest
+    container_name: memory-vault-ollama
+    restart: unless-stopped
+    volumes:
+      - ${OLLAMA_DATA}:/root/.ollama
+    # Bound to localhost — only reached internally by tools/mcp over the Docker
+    # network (via memory-vault-ollama:11434). Drop the 127.0.0.1 prefix only if
+    # you need to hit Ollama directly from the host/LAN.
+    ports:
+      - "127.0.0.1:11434:11434"
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: memory-vault-qdrant
+    restart: unless-stopped
+    environment:
+      # Disable Qdrant's outbound telemetry — fits memory-vault's self-hosted,
+      # no-data-to-third-parties posture (and silences the blocked-egress error
+      # since qdrant is on the internal-only network).
+      - QDRANT__TELEMETRY_DISABLED=true
+    volumes:
+      - ${QDRANT_DATA}:/qdrant/storage
+    # Bound to localhost — only reached internally by tools/mcp over the Docker
+    # network (via memory-vault-qdrant:6333). Drop the 127.0.0.1 prefix only if
+    # you need the host/LAN (e.g. the Qdrant dashboard).
+    ports:
+      - "127.0.0.1:6333:6333"
+      - "127.0.0.1:6334:6334"
+    healthcheck:
+      # qdrant's image has bash but no curl/wget, so use a bash /dev/tcp port probe.
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/6333"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+  memory_vault_mcp:
+    image: memory_vault_mcp:latest
+    build:
+      # Repo root so the Dockerfile can COPY automated_tests/auth_concurrency_test.py
+      # (the auth regression test) into the image. A .dockerignore keeps the
+      # context lean. Image contents are otherwise unchanged.
+      context: .
+      dockerfile: mcp-server/Dockerfile
+      tags:
+        - memory_vault_mcp:latest
+    pull_policy: build
+    container_name: memory-vault-mcp
+    restart: unless-stopped
+    depends_on:
+      couchdb:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    env_file:
+      - .env
+    volumes:
+      - ${SECRETS_DIR:-./secrets}:/run/secrets:ro
+    ports:
+      - '8000:8000'
+    healthcheck:
+      # mcp image has python (no curl) — hit the server's /health route.
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=3).status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+  memory_vault_tools:
+    image: memory_vault_tools:latest
+    build:
+      context: .
+      dockerfile: tools-server/Dockerfile
+      tags:
+        - memory_vault_tools:latest
+    pull_policy: build
+    container_name: memory-vault-tools
+    restart: unless-stopped
+    depends_on:
+      couchdb:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    env_file:
+      - .env
+    volumes:
+      - ${SECRETS_DIR:-./secrets}:/run/secrets:ro

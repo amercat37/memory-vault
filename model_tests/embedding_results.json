@@ -1,0 +1,1322 @@
+{
+  "ollama/nomic-embed-text": {
+    "provider": "ollama",
+    "model": "nomic-embed-text",
+    "dimensions": 768,
+    "by_level": {
+      "1": {
+        "passed": 5,
+        "total": 5
+      },
+      "2": {
+        "passed": 5,
+        "total": 5
+      },
+      "3": {
+        "passed": 5,
+        "total": 5
+      },
+      "4": {
+        "passed": 5,
+        "total": 5
+      },
+      "5": {
+        "passed": 4,
+        "total": 5
+      },
+      "6": {
+        "passed": 3,
+        "total": 5
+      },
+      "7": {
+        "passed": 3,
+        "total": 5
+      }
+    },
+    "total_passed": 30,
+    "total_tests": 35,
+    "avg_embed_time": "0.35s",
+    "avg_query_time": "0.04s",
+    "total_runtime": "3.09s",
+    "score_distribution": {
+      "passing": {
+        "min": 0.3726,
+        "max": 0.6897,
+        "avg": 0.534
+      },
+      "failing": {
+        "min": 0.4272,
+        "max": 0.5685,
+        "avg": 0.4714
+      },
+      "all_scores": [
+        {
+          "level": 1,
+          "query": "protein shake",
+          "top_score": 0.4791,
+          "passed": true
+        },
+        {
+          "level": 1,
+          "query": "mortgage payment",
+          "top_score": 0.5352,
+          "passed": true
+        },
+        {
+          "level": 1,
+          "query": "pull requests",
+          "top_score": 0.4364,
+          "passed": true
+        },
+        {
+          "level": 1,
+          "query": "sourdough starter",
+          "top_score": 0.484,
+          "passed": true
+        },
+        {
+          "level": 1,
+          "query": "drum sander",
+          "top_score": 0.3726,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "working out at the gym",
+          "top_score": 0.5538,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "cooking dinner",
+          "top_score": 0.6055,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "saving money",
+          "top_score": 0.5007,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "software development",
+          "top_score": 0.5835,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "fixing things at home",
+          "top_score": 0.6897,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "I want to get in shape",
+          "top_score": 0.6797,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "planning meals for the week",
+          "top_score": 0.6445,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "managing my money better",
+          "top_score": 0.5526,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "leading a technical team",
+          "top_score": 0.5326,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "keeping my house in good condition",
+          "top_score": 0.6564,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "I feel exhausted after physical activity",
+          "top_score": 0.5435,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "preparing something special for guests",
+          "top_score": 0.5402,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "planning for future financial security",
+          "top_score": 0.567,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "dealing with pressure to meet a deadline",
+          "top_score": 0.5235,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "things breaking down around the house",
+          "top_score": 0.6182,
+          "passed": true
+        },
+        {
+          "level": 5,
+          "query": "I need to track my macros",
+          "top_score": 0.4908,
+          "passed": true
+        },
+        {
+          "level": 5,
+          "query": "my pipes are making a strange noise",
+          "top_score": 0.423,
+          "passed": true
+        },
+        {
+          "level": 5,
+          "query": "I need to negotiate a raise",
+          "top_score": 0.4424,
+          "passed": true
+        },
+        {
+          "level": 5,
+          "query": "I went over budget again this month",
+          "top_score": 0.625,
+          "passed": true
+        },
+        {
+          "level": 5,
+          "query": "my mise en place needs work",
+          "top_score": 0.5685,
+          "passed": false
+        },
+        {
+          "level": 6,
+          "query": "I have been struggling to sleep lately",
+          "top_score": 0.4523,
+          "passed": true
+        },
+        {
+          "level": 6,
+          "query": "the permit is still not approved",
+          "top_score": 0.4364,
+          "passed": false
+        },
+        {
+          "level": 6,
+          "query": "the junior staff need more guidance",
+          "top_score": 0.4964,
+          "passed": true
+        },
+        {
+          "level": 6,
+          "query": "my credit utilization is too high",
+          "top_score": 0.4631,
+          "passed": true
+        },
+        {
+          "level": 6,
+          "query": "I need a sharper knife for this",
+          "top_score": 0.4272,
+          "passed": false
+        },
+        {
+          "level": 7,
+          "query": "I need to make some phone calls",
+          "top_score": 0.4711,
+          "passed": false
+        },
+        {
+          "level": 7,
+          "query": "I am spending way too much money",
+          "top_score": 0.4643,
+          "passed": true
+        },
+        {
+          "level": 7,
+          "query": "my body is tired and aching",
+          "top_score": 0.5512,
+          "passed": true
+        },
+        {
+          "level": 7,
+          "query": "planning a big event for the weekend",
+          "top_score": 0.5129,
+          "passed": true
+        },
+        {
+          "level": 7,
+          "query": "I need to bring in a professional",
+          "top_score": 0.454,
+          "passed": false
+        }
+      ]
+    }
+  },
+  "ollama/mxbai-embed-large": {
+    "provider": "ollama",
+    "model": "mxbai-embed-large",
+    "dimensions": 1024,
+    "by_level": {
+      "1": {
+        "passed": 5,
+        "total": 5
+      },
+      "2": {
+        "passed": 5,
+        "total": 5
+      },
+      "3": {
+        "passed": 5,
+        "total": 5
+      },
+      "4": {
+        "passed": 5,
+        "total": 5
+      },
+      "5": {
+        "passed": 3,
+        "total": 5
+      },
+      "6": {
+        "passed": 4,
+        "total": 5
+      },
+      "7": {
+        "passed": 3,
+        "total": 5
+      }
+    },
+    "total_passed": 30,
+    "total_tests": 35,
+    "avg_embed_time": "2.38s",
+    "avg_query_time": "0.06s",
+    "total_runtime": "14.04s",
+    "score_distribution": {
+      "passing": {
+        "min": 0.3912,
+        "max": 0.7019,
+        "avg": 0.5772
+      },
+      "failing": {
+        "min": 0.3885,
+        "max": 0.5506,
+        "avg": 0.4559
+      },
+      "all_scores": [
+        {
+          "level": 1,
+          "query": "protein shake",
+          "top_score": 0.581,
+          "passed": true
+        },
+        {
+          "level": 1,
+          "query": "mortgage payment",
+          "top_score": 0.6049,
+          "passed": true
+        },
+        {
+          "level": 1,
+          "query": "pull requests",
+          "top_score": 0.4701,
+          "passed": true
+        },
+        {
+          "level": 1,
+          "query": "sourdough starter",
+          "top_score": 0.5388,
+          "passed": true
+        },
+        {
+          "level": 1,
+          "query": "drum sander",
+          "top_score": 0.4455,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "working out at the gym",
+          "top_score": 0.5848,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "cooking dinner",
+          "top_score": 0.677,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "saving money",
+          "top_score": 0.6262,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "software development",
+          "top_score": 0.6,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "fixing things at home",
+          "top_score": 0.7019,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "I want to get in shape",
+          "top_score": 0.6426,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "planning meals for the week",
+          "top_score": 0.6764,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "managing my money better",
+          "top_score": 0.6367,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "leading a technical team",
+          "top_score": 0.561,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "keeping my house in good condition",
+          "top_score": 0.6758,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "I feel exhausted after physical activity",
+          "top_score": 0.5852,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "preparing something special for guests",
+          "top_score": 0.5517,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "planning for future financial security",
+          "top_score": 0.6043,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "dealing with pressure to meet a deadline",
+          "top_score": 0.5211,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "things breaking down around the house",
+          "top_score": 0.6513,
+          "passed": true
+        },
+        {
+          "level": 5,
+          "query": "I need to track my macros",
+          "top_score": 0.6307,
+          "passed": true
+        },
+        {
+          "level": 5,
+          "query": "my pipes are making a strange noise",
+          "top_score": 0.5572,
+          "passed": true
+        },
+        {
+          "level": 5,
+          "query": "I need to negotiate a raise",
+          "top_score": 0.4709,
+          "passed": false
+        },
+        {
+          "level": 5,
+          "query": "I went over budget again this month",
+          "top_score": 0.6767,
+          "passed": true
+        },
+        {
+          "level": 5,
+          "query": "my mise en place needs work",
+          "top_score": 0.5506,
+          "passed": false
+        },
+        {
+          "level": 6,
+          "query": "I have been struggling to sleep lately",
+          "top_score": 0.4682,
+          "passed": true
+        },
+        {
+          "level": 6,
+          "query": "the permit is still not approved",
+          "top_score": 0.3885,
+          "passed": false
+        },
+        {
+          "level": 6,
+          "query": "the junior staff need more guidance",
+          "top_score": 0.5218,
+          "passed": true
+        },
+        {
+          "level": 6,
+          "query": "my credit utilization is too high",
+          "top_score": 0.5373,
+          "passed": true
+        },
+        {
+          "level": 6,
+          "query": "I need a sharper knife for this",
+          "top_score": 0.3912,
+          "passed": true
+        },
+        {
+          "level": 7,
+          "query": "I need to make some phone calls",
+          "top_score": 0.415,
+          "passed": false
+        },
+        {
+          "level": 7,
+          "query": "I am spending way too much money",
+          "top_score": 0.57,
+          "passed": true
+        },
+        {
+          "level": 7,
+          "query": "my body is tired and aching",
+          "top_score": 0.5546,
+          "passed": true
+        },
+        {
+          "level": 7,
+          "query": "planning a big event for the weekend",
+          "top_score": 0.4546,
+          "passed": false
+        },
+        {
+          "level": 7,
+          "query": "I need to bring in a professional",
+          "top_score": 0.472,
+          "passed": true
+        }
+      ]
+    }
+  },
+  "ollama/qwen3-embedding:0.6b": {
+    "provider": "ollama",
+    "model": "qwen3-embedding:0.6b",
+    "dimensions": 1024,
+    "by_level": {
+      "1": {
+        "passed": 4,
+        "total": 5
+      },
+      "2": {
+        "passed": 5,
+        "total": 5
+      },
+      "3": {
+        "passed": 5,
+        "total": 5
+      },
+      "4": {
+        "passed": 5,
+        "total": 5
+      },
+      "5": {
+        "passed": 3,
+        "total": 5
+      },
+      "6": {
+        "passed": 5,
+        "total": 5
+      },
+      "7": {
+        "passed": 3,
+        "total": 5
+      }
+    },
+    "total_passed": 30,
+    "total_tests": 35,
+    "avg_embed_time": "3.09s",
+    "avg_query_time": "0.18s",
+    "total_runtime": "21.84s",
+    "score_distribution": {
+      "passing": {
+        "min": 0.2881,
+        "max": 0.5231,
+        "avg": 0.4075
+      },
+      "failing": {
+        "min": 0.3036,
+        "max": 0.4346,
+        "avg": 0.3715
+      },
+      "all_scores": [
+        {
+          "level": 1,
+          "query": "protein shake",
+          "top_score": 0.3036,
+          "passed": false
+        },
+        {
+          "level": 1,
+          "query": "mortgage payment",
+          "top_score": 0.474,
+          "passed": true
+        },
+        {
+          "level": 1,
+          "query": "pull requests",
+          "top_score": 0.3447,
+          "passed": true
+        },
+        {
+          "level": 1,
+          "query": "sourdough starter",
+          "top_score": 0.4493,
+          "passed": true
+        },
+        {
+          "level": 1,
+          "query": "drum sander",
+          "top_score": 0.3036,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "working out at the gym",
+          "top_score": 0.4522,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "cooking dinner",
+          "top_score": 0.5231,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "saving money",
+          "top_score": 0.3641,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "software development",
+          "top_score": 0.3929,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "fixing things at home",
+          "top_score": 0.4858,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "I want to get in shape",
+          "top_score": 0.4608,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "planning meals for the week",
+          "top_score": 0.4818,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "managing my money better",
+          "top_score": 0.3823,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "leading a technical team",
+          "top_score": 0.491,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "keeping my house in good condition",
+          "top_score": 0.4264,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "I feel exhausted after physical activity",
+          "top_score": 0.3871,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "preparing something special for guests",
+          "top_score": 0.4425,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "planning for future financial security",
+          "top_score": 0.4607,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "dealing with pressure to meet a deadline",
+          "top_score": 0.4346,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "things breaking down around the house",
+          "top_score": 0.4815,
+          "passed": true
+        },
+        {
+          "level": 5,
+          "query": "I need to track my macros",
+          "top_score": 0.3373,
+          "passed": false
+        },
+        {
+          "level": 5,
+          "query": "my pipes are making a strange noise",
+          "top_score": 0.3731,
+          "passed": true
+        },
+        {
+          "level": 5,
+          "query": "I need to negotiate a raise",
+          "top_score": 0.3627,
+          "passed": true
+        },
+        {
+          "level": 5,
+          "query": "I went over budget again this month",
+          "top_score": 0.4935,
+          "passed": true
+        },
+        {
+          "level": 5,
+          "query": "my mise en place needs work",
+          "top_score": 0.4346,
+          "passed": false
+        },
+        {
+          "level": 6,
+          "query": "I have been struggling to sleep lately",
+          "top_score": 0.2898,
+          "passed": true
+        },
+        {
+          "level": 6,
+          "query": "the permit is still not approved",
+          "top_score": 0.3312,
+          "passed": true
+        },
+        {
+          "level": 6,
+          "query": "the junior staff need more guidance",
+          "top_score": 0.4078,
+          "passed": true
+        },
+        {
+          "level": 6,
+          "query": "my credit utilization is too high",
+          "top_score": 0.3467,
+          "passed": true
+        },
+        {
+          "level": 6,
+          "query": "I need a sharper knife for this",
+          "top_score": 0.3623,
+          "passed": true
+        },
+        {
+          "level": 7,
+          "query": "I need to make some phone calls",
+          "top_score": 0.2881,
+          "passed": true
+        },
+        {
+          "level": 7,
+          "query": "I am spending way too much money",
+          "top_score": 0.4166,
+          "passed": true
+        },
+        {
+          "level": 7,
+          "query": "my body is tired and aching",
+          "top_score": 0.3153,
+          "passed": true
+        },
+        {
+          "level": 7,
+          "query": "planning a big event for the weekend",
+          "top_score": 0.404,
+          "passed": false
+        },
+        {
+          "level": 7,
+          "query": "I need to bring in a professional",
+          "top_score": 0.3779,
+          "passed": false
+        }
+      ]
+    }
+  },
+  "ollama/qwen3-embedding:4b": {
+    "provider": "ollama",
+    "model": "qwen3-embedding:4b",
+    "dimensions": 2560,
+    "by_level": {
+      "1": {
+        "passed": 4,
+        "total": 5
+      },
+      "2": {
+        "passed": 5,
+        "total": 5
+      },
+      "3": {
+        "passed": 5,
+        "total": 5
+      },
+      "4": {
+        "passed": 4,
+        "total": 5
+      },
+      "5": {
+        "passed": 3,
+        "total": 5
+      },
+      "6": {
+        "passed": 2,
+        "total": 5
+      },
+      "7": {
+        "passed": 3,
+        "total": 5
+      }
+    },
+    "total_passed": 26,
+    "total_tests": 35,
+    "avg_embed_time": "7.68s",
+    "avg_query_time": "0.37s",
+    "total_runtime": "51.40s",
+    "score_distribution": {
+      "passing": {
+        "min": 0.1786,
+        "max": 0.4521,
+        "avg": 0.3357
+      },
+      "failing": {
+        "min": 0.2228,
+        "max": 0.3799,
+        "avg": 0.287
+      },
+      "all_scores": [
+        {
+          "level": 1,
+          "query": "protein shake",
+          "top_score": 0.2307,
+          "passed": true
+        },
+        {
+          "level": 1,
+          "query": "mortgage payment",
+          "top_score": 0.2858,
+          "passed": true
+        },
+        {
+          "level": 1,
+          "query": "pull requests",
+          "top_score": 0.2228,
+          "passed": false
+        },
+        {
+          "level": 1,
+          "query": "sourdough starter",
+          "top_score": 0.3839,
+          "passed": true
+        },
+        {
+          "level": 1,
+          "query": "drum sander",
+          "top_score": 0.2347,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "working out at the gym",
+          "top_score": 0.3254,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "cooking dinner",
+          "top_score": 0.4498,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "saving money",
+          "top_score": 0.2688,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "software development",
+          "top_score": 0.1786,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "fixing things at home",
+          "top_score": 0.4521,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "I want to get in shape",
+          "top_score": 0.3922,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "planning meals for the week",
+          "top_score": 0.4514,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "managing my money better",
+          "top_score": 0.2827,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "leading a technical team",
+          "top_score": 0.2715,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "keeping my house in good condition",
+          "top_score": 0.4253,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "I feel exhausted after physical activity",
+          "top_score": 0.2964,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "preparing something special for guests",
+          "top_score": 0.4219,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "planning for future financial security",
+          "top_score": 0.2993,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "dealing with pressure to meet a deadline",
+          "top_score": 0.2591,
+          "passed": false
+        },
+        {
+          "level": 4,
+          "query": "things breaking down around the house",
+          "top_score": 0.4213,
+          "passed": true
+        },
+        {
+          "level": 5,
+          "query": "I need to track my macros",
+          "top_score": 0.3799,
+          "passed": false
+        },
+        {
+          "level": 5,
+          "query": "my pipes are making a strange noise",
+          "top_score": 0.312,
+          "passed": true
+        },
+        {
+          "level": 5,
+          "query": "I need to negotiate a raise",
+          "top_score": 0.2737,
+          "passed": false
+        },
+        {
+          "level": 5,
+          "query": "I went over budget again this month",
+          "top_score": 0.3688,
+          "passed": true
+        },
+        {
+          "level": 5,
+          "query": "my mise en place needs work",
+          "top_score": 0.4203,
+          "passed": true
+        },
+        {
+          "level": 6,
+          "query": "I have been struggling to sleep lately",
+          "top_score": 0.3127,
+          "passed": false
+        },
+        {
+          "level": 6,
+          "query": "the permit is still not approved",
+          "top_score": 0.2367,
+          "passed": true
+        },
+        {
+          "level": 6,
+          "query": "the junior staff need more guidance",
+          "top_score": 0.2431,
+          "passed": false
+        },
+        {
+          "level": 6,
+          "query": "my credit utilization is too high",
+          "top_score": 0.2465,
+          "passed": false
+        },
+        {
+          "level": 6,
+          "query": "I need a sharper knife for this",
+          "top_score": 0.3963,
+          "passed": true
+        },
+        {
+          "level": 7,
+          "query": "I need to make some phone calls",
+          "top_score": 0.3336,
+          "passed": false
+        },
+        {
+          "level": 7,
+          "query": "I am spending way too much money",
+          "top_score": 0.3114,
+          "passed": false
+        },
+        {
+          "level": 7,
+          "query": "my body is tired and aching",
+          "top_score": 0.2784,
+          "passed": true
+        },
+        {
+          "level": 7,
+          "query": "planning a big event for the weekend",
+          "top_score": 0.3451,
+          "passed": true
+        },
+        {
+          "level": 7,
+          "query": "I need to bring in a professional",
+          "top_score": 0.2988,
+          "passed": true
+        }
+      ]
+    }
+  },
+  "openai/text-embedding-3-small": {
+    "provider": "openai",
+    "model": "text-embedding-3-small",
+    "dimensions": 1536,
+    "by_level": {
+      "1": {
+        "passed": 5,
+        "total": 5
+      },
+      "2": {
+        "passed": 5,
+        "total": 5
+      },
+      "3": {
+        "passed": 5,
+        "total": 5
+      },
+      "4": {
+        "passed": 5,
+        "total": 5
+      },
+      "5": {
+        "passed": 4,
+        "total": 5
+      },
+      "6": {
+        "passed": 4,
+        "total": 5
+      },
+      "7": {
+        "passed": 5,
+        "total": 5
+      }
+    },
+    "total_passed": 33,
+    "total_tests": 35,
+    "avg_embed_time": "0.72s",
+    "avg_query_time": "0.30s",
+    "total_runtime": "13.94s",
+    "score_distribution": {
+      "passing": {
+        "min": 0.1596,
+        "max": 0.4782,
+        "avg": 0.3356
+      },
+      "failing": {
+        "min": 0.1861,
+        "max": 0.2888,
+        "avg": 0.2375
+      },
+      "all_scores": [
+        {
+          "level": 1,
+          "query": "protein shake",
+          "top_score": 0.2287,
+          "passed": true
+        },
+        {
+          "level": 1,
+          "query": "mortgage payment",
+          "top_score": 0.3461,
+          "passed": true
+        },
+        {
+          "level": 1,
+          "query": "pull requests",
+          "top_score": 0.2874,
+          "passed": true
+        },
+        {
+          "level": 1,
+          "query": "sourdough starter",
+          "top_score": 0.322,
+          "passed": true
+        },
+        {
+          "level": 1,
+          "query": "drum sander",
+          "top_score": 0.1596,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "working out at the gym",
+          "top_score": 0.392,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "cooking dinner",
+          "top_score": 0.402,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "saving money",
+          "top_score": 0.3757,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "software development",
+          "top_score": 0.358,
+          "passed": true
+        },
+        {
+          "level": 2,
+          "query": "fixing things at home",
+          "top_score": 0.4408,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "I want to get in shape",
+          "top_score": 0.395,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "planning meals for the week",
+          "top_score": 0.4163,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "managing my money better",
+          "top_score": 0.4275,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "leading a technical team",
+          "top_score": 0.4113,
+          "passed": true
+        },
+        {
+          "level": 3,
+          "query": "keeping my house in good condition",
+          "top_score": 0.4394,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "I feel exhausted after physical activity",
+          "top_score": 0.3465,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "preparing something special for guests",
+          "top_score": 0.3975,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "planning for future financial security",
+          "top_score": 0.4201,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "dealing with pressure to meet a deadline",
+          "top_score": 0.367,
+          "passed": true
+        },
+        {
+          "level": 4,
+          "query": "things breaking down around the house",
+          "top_score": 0.4106,
+          "passed": true
+        },
+        {
+          "level": 5,
+          "query": "I need to track my macros",
+          "top_score": 0.408,
+          "passed": true
+        },
+        {
+          "level": 5,
+          "query": "my pipes are making a strange noise",
+          "top_score": 0.2711,
+          "passed": true
+        },
+        {
+          "level": 5,
+          "query": "I need to negotiate a raise",
+          "top_score": 0.2648,
+          "passed": true
+        },
+        {
+          "level": 5,
+          "query": "I went over budget again this month",
+          "top_score": 0.4782,
+          "passed": true
+        },
+        {
+          "level": 5,
+          "query": "my mise en place needs work",
+          "top_score": 0.2888,
+          "passed": false
+        },
+        {
+          "level": 6,
+          "query": "I have been struggling to sleep lately",
+          "top_score": 0.2688,
+          "passed": true
+        },
+        {
+          "level": 6,
+          "query": "the permit is still not approved",
+          "top_score": 0.1861,
+          "passed": false
+        },
+        {
+          "level": 6,
+          "query": "the junior staff need more guidance",
+          "top_score": 0.2631,
+          "passed": true
+        },
+        {
+          "level": 6,
+          "query": "my credit utilization is too high",
+          "top_score": 0.2306,
+          "passed": true
+        },
+        {
+          "level": 6,
+          "query": "I need a sharper knife for this",
+          "top_score": 0.2136,
+          "passed": true
+        },
+        {
+          "level": 7,
+          "query": "I need to make some phone calls",
+          "top_score": 0.2083,
+          "passed": true
+        },
+        {
+          "level": 7,
+          "query": "I am spending way too much money",
+          "top_score": 0.3191,
+          "passed": true
+        },
+        {
+          "level": 7,
+          "query": "my body is tired and aching",
+          "top_score": 0.2726,
+          "passed": true
+        },
+        {
+          "level": 7,
+          "query": "planning a big event for the weekend",
+          "top_score": 0.3,
+          "passed": true
+        },
+        {
+          "level": 7,
+          "query": "I need to bring in a professional",
+          "top_score": 0.2333,
+          "passed": true
+        }
+      ]
+    }
+  }
+}

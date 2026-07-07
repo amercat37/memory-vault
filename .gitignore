@@ -1,0 +1,48 @@
+# memory-vault — .gitignore
+# Keeps real secrets and live-vault data out of git. Only the *.example
+# placeholders + READMEs are committed.
+
+# ── Secrets — NEVER commit real values ─────────────────────────────────────
+.env
+.env.*
+!.env.example
+secrets/*
+!secrets/*.example
+!secrets/README.md
+
+# Redaction key — the AES-256 key for redaction_context.md. Lives in pipeline/
+# (not secrets/) because it's baked into the pipeline image at build time and is
+# also read by the host-side tools/encrypt_pii.py / decrypt_pii.py. Only the
+# *.example placeholder is committed. See secrets/README.md.
+pipeline/redaction_key.txt
+!pipeline/redaction_key.txt.example
+
+# ── Python ─────────────────────────────────────────────────────────────────
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+.pytest_cache/
+
+# ── Logs / runtime ─────────────────────────────────────────────────────────
+*.log
+memory_vault_mcp.log
+
+# ── Generated CouchDB config (rendered from couchdb/templates/) ────────────
+couchdb/*.ini
+
+# ── Local compose override (personal networks / Traefik) — .example is committed ─
+docker-compose.override.yaml
+
+# ── Live-vault probe output — real note paths/queries, local reference only ─
+# (model_tests/*_results.json ARE committed — metrics over synthetic fixtures.)
+diagnostics/results/
+
+# ── Claude Code local settings (machine-specific) ──────────────────────────
+.claude/settings.local.json
+
+# ── Editor / OS cruft ──────────────────────────────────────────────────────
+.DS_Store
+*.swp
+*~

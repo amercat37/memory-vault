@@ -1,0 +1,90 @@
+# docker-compose.override.yaml.example — segmented network topology for a Traefik homelab.
+#
+# Copy to `docker-compose.override.yaml` to use it (that filename is gitignored —
+# it's your personal, machine-specific config). Compose auto-merges the override
+# onto docker-compose.yaml on `docker compose up`.
+#
+# YOU PROBABLY DON'T NEED THIS. The plain docker-compose.yaml works on its own
+# with exposed ports and the default network. Use this override only if you run a
+# reverse proxy (Traefik) and want network segmentation / defense-in-depth.
+#
+# ── Networks this override expects ───────────────────────────────────────────
+# `proxy` and `external` (referenced below) are the NAMES of two external networks
+# that must ALREADY EXIST on the host before `docker compose up`. They are NOT
+# created by this file — `external: true` means "defined elsewhere, just attach to
+# it". Create them once with these exact names, OR rename the references below to
+# match networks your reverse-proxy stack already provides.
+#
+#   # proxy — where Traefik lives. --internal = no direct egress; inbound only
+#   # reaches services through Traefik.
+#   docker network create --internal proxy
+#
+#   # external — a normal bridge that gives attached containers outbound internet.
+#   docker network create external
+#
+# `internal` (defined below, internal: true) is NOT external — Compose creates it
+# for you on `up`, namespaced as memory-vault_internal. Nothing to pre-create.
+# ─────────────────────────────────────────────────────────────────────────────
+#
+# Topology:
+#   internal  — private backplane; only this stack's containers (isolates the DB tier)
+#   external  — outbound internet for the services that need it
+#   proxy     — Traefik routes inbound to MCP here (MCP publishes no host port)
+#
+# Ports: `!reset []` removes the host port published in the base file. If your
+# Compose is older than v2.24, use `!override []` instead.
+
+services:
+  # CouchDB keeps its host port (LiveSync clients connect to it directly), so it
+  # must sit on a normal network (external) for the publish to work — internal-only
+  # networks don't reliably expose published ports. Also on `internal` for the
+  # private traffic from tools/mcp. (To also deny CouchDB egress, block it at the
+  # host firewall — it can't be done with networks while keeping the port.)
+  couchdb:
+    networks: [internal, external]
+
+  # Qdrant: no host port, no egress — fully internal. Reached by tools/mcp via DNS.
+  qdrant:
+    networks: [internal]
+    ports: !reset []
+
+  # Ollama: no host port; needs egress for model pulls.
+  ollama:
+    networks: [internal, external]
+    ports: !reset []
+
+  # MCP: fronted by Traefik (no host port). Needs egress for OAuth/JWKS (and OpenAI).
+  memory_vault_mcp:
+    networks: [internal, external, proxy]
+    ports: !reset []
+    labels:
+      - "traefik.enable=true"
+      # Only needed if Traefik shares >1 network with this container (it's on 3).
+      # Harmless when correct; set it to whichever network Traefik reaches it on.
+      - "traefik.docker.network=proxy"
+      - "traefik.http.routers.memory-vault-mcp.rule=Host(`memory.example.com`)"    # <-- your hostname
+      - "traefik.http.routers.memory-vault-mcp.entrypoints=websecure"              # <-- your entrypoint
+      - "traefik.http.routers.memory-vault-mcp.tls=true"                           # <-- or tls.certresolver=<resolver> for per-router ACME
+      - "traefik.http.routers.memory-vault-mcp.service=memory-vault-mcp"
+      - "traefik.http.services.memory-vault-mcp.loadbalancer.server.port=8000"
+      - "traefik.http.services.memory-vault-mcp.loadbalancer.server.scheme=http"
+      # Recommended for a public, personal-notes endpoint — reference whatever
+      # Traefik file-provider middlewares you have (IP allowlist, CrowdSec, geoblock, rate-limit):
+      #- "traefik.http.routers.memory-vault-mcp.middlewares=<your-middlewares>@file"
+
+  # Tools (cron pipeline): no inbound; egress for OpenAI / Slack / model pulls.
+  memory_vault_tools:
+    networks: [internal, external]
+
+networks:
+  # Created automatically by Compose on `up` (namespaced: memory-vault_internal).
+  internal:
+    internal: true
+  # external: true = "must already exist; do not create". Make it first with:
+  #   docker network create external
+  external:
+    external: true
+  # external: true = "must already exist; do not create". Make it first with:
+  #   docker network create --internal proxy
+  proxy:
+    external: true
