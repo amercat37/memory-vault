@@ -6,7 +6,7 @@ memory-vault is a **self-hosted, private memory** for everything you write down.
 notes in [Obsidian](https://obsidian.md) — journals, meeting transcripts, projects, to-do lists
 — and memory-vault makes them **searchable by meaning** by an AI assistant like **Claude**,
 which reaches it over the open [Model Context Protocol (MCP)](https://modelcontextprotocol.io/).
-Ask a question in plain English — *"what did we decide about the vendor contract?"*, *"what meds
+Ask a question in plain English — *"what did the contractor recommend for the roof?"*, *"what meds
 did the doctor change?"* — and the assistant finds the relevant notes and answers from them,
 instead of you scrolling back through months of pages. It's **self-hosted** — the pipeline,
 databases, and your notes all live on your own server — and before any note is indexed a
@@ -18,13 +18,15 @@ reach an outside service in two expected places: (1) if you *opt into* **OpenAI*
 assistant receives the (already-redacted) notes it retrieves**, which a cloud assistant like
 Claude or ChatGPT sends to its provider. Use local models for both and nothing leaves at all.
 
+Only ingest notes, messages, recordings, and transcripts that you are authorized to store and process. Follow applicable consent laws, privacy requirements, and workplace policies.
+
 You feed it just by writing in Obsidian — OneNote exports, meeting transcripts, anything
 Markdown — and memory-vault does the rest.
 
 **Folders are how you narrow a search.** memory-vault keeps the folder structure you already
 use: a note's **top-level folder becomes its `root`** and the **next folder down its
-`category`**. So daily notes (filed by date) or a `Projects/vendor-x/` folder can be searched on
-their own — *"search my vendor-x project"*, *"what did I write last week?"* — or all together.
+`category`**. So daily notes (filed by date) or a `Projects/home-renovation/` folder can be searched on
+their own — *"search my home-renovation project"*, *"what did I write last week?"* — or all together.
 (Details in [Vault structure & search scoping](#vault-structure--search-scoping).)
 
 ## Contents
@@ -39,11 +41,7 @@ their own — *"search my vendor-x project"*, *"what did I write last week?"* �
 
 ## Why
 
-I've been using OneNote for over ten years, and lately I've been capturing far more: a
-[Bee.ai](https://www.bee.computer/) wearable transcribes all my meetings, and I've been playing
-with [otter.ai](https://otter.ai). I never liked keeping my notes in the cloud — but I did want
-to search them semantically and have an AI act on them, without scrolling forever. So I built
-this.
+I've been using OneNote for over ten years, and lately I've been capturing far more information across personal notes and permitted meeting transcripts. I never liked keeping my notes in the cloud, but I wanted to search them semantically and have an AI act on them without scrolling forever. So I built this.
 
 ## How it works
 
@@ -204,11 +202,7 @@ Tickets:
 Once the MCP server is connected to your assistant, you drive it in natural
 language; the prompts map to the MCP tools.
 
-For example, ask *"what did I decide about the vendor contract last month?"* — the assistant
-runs `search_notes`, gets back the handful of relevant notes (a meeting transcript, a project
-note), and answers from them, pointing you at the notes it used. Or *"summarize my last three
-1:1s with Alex and save it as a brief"* — it searches, synthesizes, and writes the result back
-into `llm-memory` with `update_project_note`, which syncs into Obsidian as a note you own.
+For example, ask “what did the contractor recommend for the roof last month?” The assistant runs `search_notes`, retrieves the most relevant notes, and answers from them while identifying the sources it used. Or ask “summarize my recent notes about the home-renovation project and save them as a brief.” It searches, synthesizes, and writes the result back into `llm-memory` with `update_project_note`, which syncs into Obsidian as a note you own.
 
 ## Prerequisites
 
