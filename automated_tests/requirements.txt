@@ -1,2 +1,8 @@
 httpx>=0.28.1
 xxhash>=3.0.0
+# vault/notes.py + conversations.py import mcp-server's telemetry module, so the
+# suite that imports them (mcp_server_test_suite.py) needs its deps present too.
+# Nothing in the tools container EMITS telemetry — the pipeline is not
+# instrumented; these are import-time requirements only.
+opentelemetry-sdk>=1.27.0
+openinference-semantic-conventions>=0.1.9

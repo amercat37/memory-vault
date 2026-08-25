@@ -1,6 +1,8 @@
 import logging
 import os
 
+import telemetry as tel
+
 from .client import VaultClient
 
 logger = logging.getLogger("memory-vault-mcp.search")
@@ -55,8 +57,10 @@ async def _search_unique_parents(
     limit = _LOOP_START
     seen_parent_ids: set[str] = set()
     ordered_results: list[dict] = []
+    rounds = 0
 
     while True:
+        rounds += 1
         hits = await client.qdrant_search(
             vector, limit, vault=vault,
             root=root, category=category, include_archive=include_archive,
@@ -89,7 +93,49 @@ async def _search_unique_parents(
             break
         limit += _LOOP_STEP
 
+    # Telemetry on the CURRENT span (the RETRIEVER span opened by the caller):
+    # how many expansion rounds the dedupe loop actually needed, and whether it
+    # stopped because it hit the target or ran into the ceiling. This is the
+    # loop's behaviour that is otherwise invisible from outside.
+    span = tel.trace.get_current_span()
+    span.set_attribute("memory_vault.retrieval.rounds", rounds)
+    span.set_attribute("memory_vault.retrieval.final_limit", limit)
+    span.set_attribute("memory_vault.retrieval.target", target)
+    span.set_attribute("memory_vault.retrieval.unique_parents", len(ordered_results))
+    span.set_attribute("memory_vault.retrieval.hit_ceiling", limit >= _LOOP_CEILING)
+
     return ordered_results
+
+
+def _scope_metadata(vault, root, category, include_archive,
+                    ctime_from, ctime_to, mtime_from, mtime_to) -> dict:
+    """The search's scope, as plain non-content fields for the span's metadata.
+    Kept in one place so search_notes and search_notes_more can never describe
+    the same filters differently."""
+    return {
+        "vault": vault,
+        "root": root,
+        "category": category,
+        "include_archive": include_archive,
+        "ctime_from": ctime_from,
+        "ctime_to": ctime_to,
+        "mtime_from": mtime_from,
+        "mtime_to": mtime_to,
+    }
+
+
+async def _embed_query(client: VaultClient, query: str) -> list[float]:
+    """Embed the query inside an EMBEDDING span. The query TEXT is recorded
+    (truncated); the resulting VECTOR is not — 1536 floats per call is noise in
+    a trace, so only its dimensionality is kept."""
+    tracer = tel.get_tracer()
+    with tracer.start_as_current_span("embed_query") as span:
+        tel.set_kind(span, tel.EMBEDDING)
+        span.set_attribute(tel.EMBEDDING_MODEL_NAME, client.embedding_model)
+        tel.set_text(span, f"{tel.EMBEDDING_EMBEDDINGS}.0.{tel.EMBEDDING_TEXT}", query)
+        vector = await client.embed(query)
+        span.set_attribute("memory_vault.embedding.dimensions", len(vector))
+        return vector
 
 
 async def _fetch_parent_fields(client: VaultClient, result: dict) -> tuple[str, str]:
@@ -108,6 +154,35 @@ async def _fetch_parent_fields(client: VaultClient, result: dict) -> tuple[str, 
     except Exception as e:
         logger.warning("Could not fetch parent chunk %s: %s", parent_id, e)
         return "", result.get("doc_id", "")
+
+
+async def _fetch_all_parents(client: VaultClient, results: list[dict],
+                             tracer) -> list[dict]:
+    """Fetch each result's parent content from PIPELINE_DB and shape the output
+    rows. Wrapped in its own span because this is N sequential CouchDB round
+    trips — the span makes that cost visible rather than hiding it inside the
+    parent's total."""
+    with tracer.start_as_current_span("fetch_parents") as span:
+        tel.set_kind(span, tel.CHAIN)
+        output = []
+        for r in results:
+            content, path = await _fetch_parent_fields(client, r)
+            output.append({
+                "parent_id": r["parent_id"],
+                "doc_id":    r["doc_id"],
+                "path":      path,
+                "vault":     r["vault"],
+                "root":      r.get("root", ""),
+                "category":  r.get("category", ""),
+                "ctime":     r["ctime"],
+                "mtime":     r["mtime"],
+                "score":     r["score"],
+                "content":   content,
+            })
+        span.set_attribute("memory_vault.parents_fetched", len(output))
+        span.set_attribute("memory_vault.returned_chars",
+                           sum(len(o["content"] or "") for o in output))
+        return output
 
 
 async def search_notes(
@@ -154,31 +229,29 @@ async def search_notes(
     against an un-indexed collection looks like "no notes found", not a
     clear failure.
     """
-    vector = await client.embed(query)
-    results = await _search_unique_parents(
-        client, vector, target=_INITIAL_COUNT, vault=vault,
-        root=root, category=category, include_archive=include_archive,
-        ctime_from=ctime_from, ctime_to=ctime_to,
-        mtime_from=mtime_from, mtime_to=mtime_to,
-    )
-    results = results[:_INITIAL_COUNT]
+    tracer = tel.get_tracer()
+    with tracer.start_as_current_span("search_notes") as span:
+        tel.set_kind(span, tel.CHAIN)
+        tel.set_text(span, tel.INPUT_VALUE, query)
+        tel.set_metadata(span, **_scope_metadata(
+            vault, root, category, include_archive,
+            ctime_from, ctime_to, mtime_from, mtime_to))
 
-    output = []
-    for r in results:
-        content, path = await _fetch_parent_fields(client, r)
-        output.append({
-            "parent_id": r["parent_id"],
-            "doc_id":    r["doc_id"],
-            "path":      path,
-            "vault":     r["vault"],
-            "root":      r.get("root", ""),
-            "category":  r.get("category", ""),
-            "ctime":     r["ctime"],
-            "mtime":     r["mtime"],
-            "score":     r["score"],
-            "content":   content,
-        })
-    return output
+        vector = await _embed_query(client, query)
+
+        with tracer.start_as_current_span("retrieve") as retrieve_span:
+            tel.set_kind(retrieve_span, tel.RETRIEVER)
+            results = await _search_unique_parents(
+                client, vector, target=_INITIAL_COUNT, vault=vault,
+                root=root, category=category, include_archive=include_archive,
+                ctime_from=ctime_from, ctime_to=ctime_to,
+                mtime_from=mtime_from, mtime_to=mtime_to,
+            )
+        results = results[:_INITIAL_COUNT]
+
+        output = await _fetch_all_parents(client, results, tracer)
+        tel.set_documents(span, output)
+        return output
 
 
 async def search_notes_more(
@@ -212,32 +285,34 @@ async def search_notes_more(
     enough distinct relevant parent chunks for this query. This is a real
     "no more results" state, not an error.
     """
-    vector = await client.embed(query)
-    total_target = _INITIAL_COUNT + _MORE_COUNT
-    results = await _search_unique_parents(
-        client, vector, target=total_target, vault=vault,
-        root=root, category=category, include_archive=include_archive,
-        ctime_from=ctime_from, ctime_to=ctime_to,
-        mtime_from=mtime_from, mtime_to=mtime_to,
-    )
-    next_results = results[_INITIAL_COUNT:total_target]
+    tracer = tel.get_tracer()
+    with tracer.start_as_current_span("search_notes_more") as span:
+        tel.set_kind(span, tel.CHAIN)
+        tel.set_text(span, tel.INPUT_VALUE, query)
+        tel.set_metadata(span, **_scope_metadata(
+            vault, root, category, include_archive,
+            ctime_from, ctime_to, mtime_from, mtime_to))
 
-    if not next_results:
-        return []
+        vector = await _embed_query(client, query)
+        total_target = _INITIAL_COUNT + _MORE_COUNT
 
-    output = []
-    for r in next_results:
-        content, path = await _fetch_parent_fields(client, r)
-        output.append({
-            "parent_id": r["parent_id"],
-            "doc_id":    r["doc_id"],
-            "path":      path,
-            "vault":     r["vault"],
-            "root":      r.get("root", ""),
-            "category":  r.get("category", ""),
-            "ctime":     r["ctime"],
-            "mtime":     r["mtime"],
-            "score":     r["score"],
-            "content":   content,
-        })
-    return output
+        with tracer.start_as_current_span("retrieve") as retrieve_span:
+            tel.set_kind(retrieve_span, tel.RETRIEVER)
+            results = await _search_unique_parents(
+                client, vector, target=total_target, vault=vault,
+                root=root, category=category, include_archive=include_archive,
+                ctime_from=ctime_from, ctime_to=ctime_to,
+                mtime_from=mtime_from, mtime_to=mtime_to,
+            )
+        next_results = results[_INITIAL_COUNT:total_target]
+
+        if not next_results:
+            # A real "no more results" state, not an error — record it as such
+            # so an empty page is distinguishable from a failed one.
+            tel.set_documents(span, [])
+            span.set_attribute("memory_vault.exhausted", True)
+            return []
+
+        output = await _fetch_all_parents(client, next_results, tracer)
+        tel.set_documents(span, output)
+        return output

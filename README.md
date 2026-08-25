@@ -33,7 +33,7 @@ their own — *"search my vendor-x project"*, *"what did I write last week?"* �
 
 **Install & first run** — [Prerequisites](#prerequisites) · [Bootstrap](#bootstrap) · [Setting up LiveSync](#setting-up-livesync-per-device) · [No CPU or GPU](#no-cpu-or-gpu--nothing-to-run-the-llm-on) · [Redaction context](#redaction-context-the-known-secrets-list) · [Simplest setup](#simplest-setup-local-docker)
 
-**Tune & operate** — [PII scan sizing](#pii-scan-sizing-ollama_num_ctx--ollama_num_predict--ollama_temperature) · [Provider retry](#provider-retry-transient-errors) · [Nightly pipeline](#nightly-pipeline-cron) · [Slack alerts](#slack-alerts-optional) · [On a server](#on-a-server) · [OAuth with Authentik](#oauth-with-authentik-optional) · [Backups & updates](#backups--updates)
+**Tune & operate** — [PII scan sizing](#pii-scan-sizing-ollama_num_ctx--ollama_num_predict--ollama_temperature) · [Provider retry](#provider-retry-transient-errors) · [Nightly pipeline](#nightly-pipeline-cron) · [Slack alerts](#slack-alerts-optional) · [Tracing](#tracing-the-mcp-server-optional) · [On a server](#on-a-server) · [OAuth with Authentik](#oauth-with-authentik-optional) · [Backups & updates](#backups--updates)
 
 **Reference** — [Tools](#tools) · [Testing](#testing) · [Troubleshooting](#troubleshooting) · [Layout](#layout) · [Future enhancements](#future-enhancements) · [License](#license)
 
@@ -564,6 +564,61 @@ it runs silently. You get four kinds of message:
 2. Give it to memory-vault as a secret: put the URL in `secrets/slack_webhook` (the shipped
    `.env.example` already points `SLACK_WEBHOOK_FILE=/run/secrets/slack_webhook` at it), or set
    `SLACK_WEBHOOK` directly in `.env`. Leave both unset to disable all alerts.
+
+## Tracing the MCP server (optional)
+
+The MCP server can emit **OpenTelemetry** traces for every tool call, annotated with
+**OpenInference** attributes — the vocabulary LLM trace viewers understand. Sent to a viewer
+like [Arize Phoenix](https://phoenix.arize.com/), a search renders as what it actually is: an
+embedding step, a retrieval step, and the documents that came back with their scores. Sent to a
+generic backend (Tempo/Jaeger/Grafana) the same spans are ordinary spans, useful for latency work.
+
+**It is off by default.** Setting `OTEL_EXPORTER_OTLP_ENDPOINT` is the only switch; leave it
+unset and no spans are produced and no exporter is configured.
+
+```ini
+OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4318   # OTLP/HTTP; the switch
+OTEL_SERVICE_NAME=memory-vault-mcp                       # optional
+MEMORY_VAULT_OTEL_CONTENT_MAX_CHARS=4000                 # optional, see below
+```
+
+The MCP container also has to *reach* that collector — on Docker that usually means adding the
+collector's network to the `memory_vault_mcp` service in your compose override.
+
+**What you get.** One trace per tool call:
+
+```
+search_notes                    (CHAIN)     query, scope filters, documents + scores
+├── embed_query                 (EMBEDDING) model name, query text, vector dimensions
+├── retrieve                    (RETRIEVER) expansion rounds, final limit, unique parents
+└── fetch_parents               (CHAIN)     parents fetched, characters returned
+```
+
+`get_note`, `list_notes_by_metadata`, `update_project_note` and `save_chat_history` each get a
+`TOOL` span too. Because `httpx` is auto-instrumented, every CouchDB / Qdrant / embedding-provider
+call appears as its own child span — so a slow search shows you *which* dependency was slow.
+
+**What's deliberately NOT traced:**
+
+- **The nightly pipeline.** `sanitize.py` / `embed.py` / `cleanup.py` are not instrumented. They
+  already log per-run/per-note timings and counts with a run id, and — more importantly —
+  `sanitize.py` is the one place that handles **pre-redaction** note text and the raw output of
+  the PII scan. Neither should ever reach a trace store.
+- **Embedding vectors.** Only a vector's dimensionality is recorded, never its 1536 floats.
+- **Token counts.** This server never generates — it only embeds — so the only measurable token
+  count is the handful of tokens per query embed, which tells you nothing actionable. The number
+  that *is* worth watching is recorded instead: `memory_vault.returned_chars`, the character
+  volume a search injects into your assistant's context.
+
+**Content on spans — know what you're switching on.** Traces carry the query text, the retrieved
+note content, and the content written by `update_project_note` / `save_chat_history`. That content
+is either already redacted (retrieved parent chunks have been through `sanitize.py`) or is text the
+assistant just composed and wrote to your vault verbatim anyway — so tracing adds no new *class* of
+data. It does add a **copy**, in whatever store your collector feeds. Keep that store on your own
+network, and treat it as being as sensitive as the vault itself. Every content attribute is capped
+at `MEMORY_VAULT_OTEL_CONTENT_MAX_CHARS` (default 4000 — one parent chunk) and carries a `.length`
+attribute with the true size, so a truncated value is never mistaken for a short one. Set the cap
+to `0` to record no content at all while keeping ids, scores and timings.
 
 ## On a server
 

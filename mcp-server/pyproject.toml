@@ -1,6 +1,6 @@
 [project]
 name = "memory-vault-mcp"
-version = "1.0.0"
+version = "1.1.0"
 description = "MCP server for memory-vault — personal knowledge search and retrieval"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -9,11 +9,20 @@ authors = [
 ]
 dependencies = [
     "httpx>=0.28.1",
-    "mcp[cli]>=1.12.0",
+    # Upper bound is REQUIRED: mcp 2.x renamed FastMCP -> MCPServer and changed
+    # other APIs, so this codebase does not import under 2.x. Prod runs 1.28.1;
+    # without this pin a fresh `docker compose build` produces an image that
+    # crashes on startup with ModuleNotFoundError: mcp.server.fastmcp.
+    "mcp[cli]>=1.12.0,<2",
     "pydantic>=2.11.3",
     "python-dotenv>=1.1.0",
     "joserfc>=1.0.0",
     "xxhash>=3.0.0",
+    # Telemetry — inert unless OTEL_EXPORTER_OTLP_ENDPOINT is set (telemetry.py).
+    "opentelemetry-sdk>=1.27.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.27.0",
+    "opentelemetry-instrumentation-httpx>=0.48b0",
+    "openinference-semantic-conventions>=0.1.9",
 ]
 
 [tool.black]

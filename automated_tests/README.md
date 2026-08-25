@@ -35,10 +35,12 @@ docker exec memory-vault-tools python3 automated_tests/retry_util_test_suite.py
 | File | Tests | Notes |
 |---|---|---|
 | `auth_concurrency_test.py` | mcp-server `auth.py` | Verifies the JWKS/OIDC caches don't stampede under 20 concurrent callers (guards bug #29). Uses a fake httpx client — **no real network** — but imports the real `auth` module, so it needs `joserfc`/`mcp` and runs inside the MCP container. |
+| `telemetry_test_suite.py` | mcp-server `telemetry.py` + the spans emitted by `vault/search.py`, `vault/notes.py`, `vault/conversations.py` | Spans go to an in-memory exporter and every backend is a fake — **no network, no live services**. Covers the content-truncation contract (cap, true `.length`, `.truncated` flag), OpenInference span kinds and document flattening, the span tree for a search, returned-error paths marking a span ERROR, and — importantly — that the instrumented code paths still work and emit nothing when telemetry is unconfigured. Imports `opentelemetry` + `openinference-semantic-conventions`, so it runs in the MCP container. |
 
 Run:
 ```bash
 docker exec -w /app memory-vault-mcp python automated_tests/auth_concurrency_test.py
+docker exec -w /app memory-vault-mcp python automated_tests/telemetry_test_suite.py
 ```
 
 `requirements-auth.txt` (in this folder) is **not a test** — it pins the deps

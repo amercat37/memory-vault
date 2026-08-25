@@ -3,6 +3,8 @@ import logging
 
 import httpx
 
+import telemetry as tel
+
 from .client import VaultClient
 from .chunking import make_chunk_id, split_chunks, chunks_to_tombstone
 
@@ -60,6 +62,25 @@ async def get_note(client: VaultClient, doc_id: str) -> dict:
         or if parent chunks exist but are incomplete (a sign of a
         problem, not just "not yet processed").
     """
+    tracer = tel.get_tracer()
+    with tracer.start_as_current_span("get_note") as span:
+        tel.set_kind(span, tel.TOOL)
+        tel.set_metadata(span, doc_id=doc_id)
+        result = await _get_note_inner(client, doc_id)
+        # get_note returns {"error": ...} on its expected failure paths (not
+        # sanitized yet / malformed or incomplete parent set) rather than
+        # raising. Inspecting the RESULT annotates every one of those paths in
+        # one place, instead of touching each early return.
+        if "error" in result:
+            tel.record_error(span, result["error"])
+        else:
+            tel.set_text(span, tel.OUTPUT_VALUE, result.get("content"))
+        return result
+
+
+async def _get_note_inner(client: VaultClient, doc_id: str) -> dict:
+    """Body of get_note (unchanged logic). Attributes for the surrounding span
+    are set via the ambient current span, so no plumbing is threaded through."""
     selector: dict = {"type": "parent_chunk", "doc_id": doc_id}
     docs = await client.couch_find(client.pipeline_db, selector, limit=1000)
     logger.debug("get_note[%s]: fetched %d parent_chunk doc(s) from %s",
@@ -191,6 +212,15 @@ async def get_note(client: VaultClient, doc_id: str) -> dict:
     content = "".join(parts)
     first = docs_sorted[0]
 
+    # Reassembly health, on the ambient get_note span: how many overlap
+    # boundaries were stripped cleanly vs. could not be (an anomaly means the
+    # returned note may contain duplicated seams and wants a re-sanitize).
+    _span = tel.trace.get_current_span()
+    _span.set_attribute("memory_vault.parents", len(docs_sorted))
+    _span.set_attribute("memory_vault.overlap_stripped", stripped)
+    _span.set_attribute("memory_vault.overlap_anomalies", anomalies)
+    _span.set_attribute("memory_vault.overlap_legacy", legacy)
+
     if anomalies:
         logger.warning(
             "get_note[%s]: reassembled %d parent(s) → %d chars, but %d overlap "
@@ -246,6 +276,22 @@ async def list_notes_by_metadata(
     a ceiling is hit avoids that failure mode the same way search.py
     already does for semantic search results.
     """
+    tracer = tel.get_tracer()
+    with tracer.start_as_current_span("list_notes_by_metadata") as span:
+        tel.set_kind(span, tel.TOOL)
+        tel.set_metadata(span, vault=vault, path_prefix=path_prefix, limit=limit)
+        results = await _list_notes_inner(client, vault, path_prefix, limit)
+        span.set_attribute("memory_vault.result_count", len(results))
+        return results
+
+
+async def _list_notes_inner(
+    client: VaultClient,
+    vault: str,
+    path_prefix: str | None,
+    limit: int,
+) -> list[dict]:
+    """Body of list_notes_by_metadata (unchanged logic)."""
     if limit <= 0:
         # Explicit "return nothing" rather than letting limit=0 reach
         # CouchDB as an ambiguous query parameter (some Mango _find
@@ -264,6 +310,7 @@ async def list_notes_by_metadata(
     # we still need to scan past `limit` rows to find `limit` distinct notes;
     # pagination makes that bounded by the vault size, not by a fixed ceiling.
     docs = await client.couch_find_all(client.pipeline_db, selector)
+    tel.trace.get_current_span().set_attribute("memory_vault.parents_scanned", len(docs))
 
     seen: set[str] = set()
     results: list[dict] = []
@@ -334,6 +381,28 @@ async def update_project_note(
     what you've already written to a given project note yourself rather
     than relying on get_note to reflect your own most recent write.
     """
+    tracer = tel.get_tracer()
+    with tracer.start_as_current_span("update_project_note") as span:
+        tel.set_kind(span, tel.TOOL)
+        tel.set_metadata(span, doc_id=doc_id)
+        # WRITE PATH: content here is what the assistant just composed. It is
+        # pre-sanitize, but it is also already written verbatim into the raw
+        # llm-memory vault and synced to every device, so recording it
+        # (truncated) adds no new class of exposure. See telemetry.py.
+        tel.set_text(span, tel.INPUT_VALUE, content)
+        result = await _update_project_note_inner(client, doc_id, content)
+        if "error" in result:
+            tel.record_error(span, result["error"])
+            span.set_attribute("memory_vault.locked", bool(result.get("locked")))
+        return result
+
+
+async def _update_project_note_inner(
+    client: VaultClient,
+    doc_id: str,
+    content: str,
+) -> dict:
+    """Body of update_project_note (unchanged logic)."""
     if not doc_id.startswith("Briefs/"):
         return {
             "error": f"update_project_note only writes to Briefs/ in llm-memory. "
@@ -375,6 +444,9 @@ async def update_project_note(
         except Exception:
             await client.couch_put(db, chunk_id, chunk_doc)
         new_chunk_ids.append(chunk_id)
+    _span = tel.trace.get_current_span()
+    _span.set_attribute("memory_vault.chunks", len(new_chunk_ids))
+    _span.set_attribute("memory_vault.content_bytes", len(content.encode("utf-8")))
 
     # Reference-count before deleting stale chunks: a content-addressed chunk
     # may be shared by other notes. chunks_to_tombstone returns only true

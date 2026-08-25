@@ -76,6 +76,18 @@ services:
   memory_vault_tools:
     networks: [internal, external]
 
+  # ── Optional: tracing ─────────────────────────────────────────────────────
+  # To send MCP traces to an OTLP collector, the MCP container has to reach it.
+  # If your collector lives on its own Docker network, add that network to the
+  # memory_vault_mcp service above — e.g.
+  #     networks: [internal, external, proxy, monitoring]
+  # and declare it in the networks: block below:
+  #     monitoring:
+  #       external: true
+  # Then set OTEL_EXPORTER_OTLP_ENDPOINT in .env. Nothing is emitted until that
+  # var is set. See "Tracing the MCP server" in the README.
+  # The pipeline (memory_vault_tools) is NOT instrumented and needs no change.
+
 networks:
   # Created automatically by Compose on `up` (namespaced: memory-vault_internal).
   internal:

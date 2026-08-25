@@ -19,6 +19,11 @@ COPY mcp-server/src ./src
 # (`docker exec memory-vault-mcp python automated_tests/auth_concurrency_test.py`).
 COPY automated_tests/auth_concurrency_test.py ./automated_tests/auth_concurrency_test.py
 
+# telemetry_test_suite.py is baked in for the same reason: it imports
+# src/telemetry.py plus opentelemetry + openinference-semantic-conventions,
+# which only this image has.
+COPY automated_tests/telemetry_test_suite.py ./automated_tests/telemetry_test_suite.py
+
 EXPOSE 8000
 
 CMD ["python", "src/server.py"]

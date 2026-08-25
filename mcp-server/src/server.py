@@ -13,6 +13,7 @@ from starlette.responses import JSONResponse, Response
 
 from auth import build_token_verifier
 from prompts import register_prompts
+from telemetry import init_telemetry
 from tools import register_all_tools
 from vault import VaultFetcher
 
@@ -28,6 +29,12 @@ logging.basicConfig(
     handlers=[logging.StreamHandler(), logging.FileHandler("memory_vault_mcp.log")],
 )
 logger = logging.getLogger("memory-vault-mcp")
+
+# ── Telemetry (optional) ─────────────────────────────────────────────────────
+# No-op unless OTEL_EXPORTER_OTLP_ENDPOINT is set. Initialised before the vault
+# client is constructed so httpx instrumentation is in place for every outbound
+# CouchDB / Qdrant / embedding-provider call.
+init_telemetry()
 
 # ── Authentik OAuth (optional — same pattern as Mealie) ──────────────────────
 _authentik_issuer  = os.getenv("AUTHENTIK_ISSUER")

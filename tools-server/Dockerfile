@@ -38,6 +38,10 @@ COPY bootstrap/          ./bootstrap/
 COPY tools/              ./tools/
 # vault/ source — mcp_server_test_suite.py imports client.py and notes.py from here
 COPY mcp-server/src/vault/  ./mcp-server/src/vault/
+# telemetry.py — vault/notes.py and vault/conversations.py import it, so the
+# suite above cannot import them without it. Copied to the same directory the
+# MCP server has it in, so the plain `import telemetry` resolves identically.
+COPY mcp-server/src/telemetry.py  ./mcp-server/src/telemetry.py
 # entrypoint.sh generates a crontab from PIPELINE_CRON and runs supercronic in
 # the foreground (PID 1); the container stays available for `docker exec`.
 # run_pipeline.sh is the scheduled job (and is runnable by hand).

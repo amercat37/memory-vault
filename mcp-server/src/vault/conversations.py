@@ -2,6 +2,7 @@ import datetime
 import logging
 import re
 import httpx
+import telemetry as tel
 from .client import VaultClient
 from .chunking import make_chunk_id, split_chunks, chunks_to_tombstone
 logger = logging.getLogger("memory-vault-mcp.conversations")
@@ -15,6 +16,31 @@ async def save_chat_history(
     content: str,
     conversation_name: str | None = None,
 ) -> dict:
+    tracer = tel.get_tracer()
+    with tracer.start_as_current_span("save_chat_history") as span:
+        tel.set_kind(span, tel.TOOL)
+        tel.set_metadata(span, conversation_name=conversation_name)
+        # WRITE PATH — same reasoning as update_project_note: pre-sanitize, but
+        # already written verbatim into the raw llm-memory vault regardless.
+        tel.set_text(span, tel.INPUT_VALUE, content)
+        result = await _save_chat_history_inner(client, content, conversation_name)
+        if "error" in result:
+            tel.record_error(span, result["error"])
+            span.set_attribute("memory_vault.locked", bool(result.get("locked")))
+        else:
+            tel.set_metadata(span, doc_id=result.get("doc_id"), path=result.get("path"))
+            span.set_attribute("memory_vault.chunks", result.get("chunks", 0))
+            span.set_attribute("memory_vault.content_bytes",
+                               len(content.encode("utf-8")))
+        return result
+
+
+async def _save_chat_history_inner(
+    client: VaultClient,
+    content: str,
+    conversation_name: str | None = None,
+) -> dict:
+    """Body of save_chat_history (unchanged logic)."""
     # Date always comes from the server clock — never from the caller.
     # This ensures consistent, reliable folder placement regardless of
     # what date the caller thinks it is.
