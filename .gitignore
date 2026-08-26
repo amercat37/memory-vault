@@ -42,6 +42,11 @@ diagnostics/results/
 # ── Claude Code local settings (machine-specific) ──────────────────────────
 .claude/settings.local.json
 
+# ── Local backups (e.g. docker-compose.override.yaml.pre-1.1.0.bak) ────────
+# Config backups taken before an upgrade. They can hold real hostnames/routing,
+# so they must never be committed. (.env.* is already covered above.)
+*.bak
+
 # ── Editor / OS cruft ──────────────────────────────────────────────────────
 .DS_Store
 *.swp
