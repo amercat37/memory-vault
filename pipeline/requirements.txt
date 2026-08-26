@@ -1,1 +1,7 @@
+# DELIBERATELY UNCAPPED — the one exception to the "cap at the next major" rule
+# used everywhere else in this repo. cryptography ships majors several times a
+# year and they carry security fixes; pinning to <43 would silently freeze a
+# SECURITY library on an old line, which is a worse outcome than the breakage
+# a cap prevents. sanitize.py uses only AESGCM (encrypt/decrypt), among the most
+# stable APIs in the library. Revisit if that ever stops being true.
 cryptography>=42.0.0

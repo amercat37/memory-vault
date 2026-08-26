@@ -7,22 +7,30 @@ requires-python = ">=3.12"
 authors = [
     {name = "Allen Mercer"},
 ]
+# EVERY dependency carries an upper bound at the next major. Without one, a
+# breaking major release silently enters the next `docker compose build` and
+# produces an image that fails at startup — exactly what happened when mcp 2.x
+# renamed FastMCP (see CHANGELOG 1.0.0 "Known issue"). Raise a bound
+# deliberately, after testing, not by accident at build time.
+# xxhash is capped at <5 rather than <4: 4.x was verified to produce byte-
+# identical xxh64 chunk ids (content addressing depends on that), so there is
+# no reason to exclude it.
 dependencies = [
-    "httpx>=0.28.1",
+    "httpx>=0.28.1,<1",
     # Upper bound is REQUIRED: mcp 2.x renamed FastMCP -> MCPServer and changed
     # other APIs, so this codebase does not import under 2.x. Prod runs 1.28.1;
     # without this pin a fresh `docker compose build` produces an image that
     # crashes on startup with ModuleNotFoundError: mcp.server.fastmcp.
     "mcp[cli]>=1.12.0,<2",
-    "pydantic>=2.11.3",
-    "python-dotenv>=1.1.0",
-    "joserfc>=1.0.0",
-    "xxhash>=3.0.0",
+    "pydantic>=2.11.3,<3",
+    "python-dotenv>=1.1.0,<2",
+    "joserfc>=1.0.0,<2",
+    "xxhash>=3.0.0,<5",
     # Telemetry — inert unless OTEL_EXPORTER_OTLP_ENDPOINT is set (telemetry.py).
-    "opentelemetry-sdk>=1.27.0",
-    "opentelemetry-exporter-otlp-proto-http>=1.27.0",
-    "opentelemetry-instrumentation-httpx>=0.48b0",
-    "openinference-semantic-conventions>=0.1.9",
+    "opentelemetry-sdk>=1.27.0,<2",
+    "opentelemetry-exporter-otlp-proto-http>=1.27.0,<2",
+    "opentelemetry-instrumentation-httpx>=0.48b0,<1",
+    "openinference-semantic-conventions>=0.1.9,<1",
 ]
 
 [tool.black]

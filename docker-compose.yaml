@@ -56,7 +56,12 @@ services:
       retries: 5
       start_period: 20s
   memory_vault_mcp:
-    image: memory_vault_mcp:latest
+    # Version-tagged, NOT :latest. `:latest` is mutable and ambiguous — any
+    # build silently redefines what a later `up` deploys, and it leaves no
+    # artifact to roll back to. MEMORY_VAULT_VERSION lives in .env so a
+    # rollback is one line + `docker compose up -d`, with no rebuild.
+    # Build a new version deliberately: `docker compose build memory_vault_mcp`.
+    image: memory_vault_mcp:${MEMORY_VAULT_VERSION:-1.1.0}
     build:
       # Repo root so the Dockerfile can COPY automated_tests/auth_concurrency_test.py
       # (the auth regression test) into the image. A .dockerignore keeps the
@@ -64,8 +69,7 @@ services:
       context: .
       dockerfile: mcp-server/Dockerfile
       tags:
-        - memory_vault_mcp:latest
-    pull_policy: build
+        - memory_vault_mcp:${MEMORY_VAULT_VERSION:-1.1.0}
     container_name: memory-vault-mcp
     restart: unless-stopped
     depends_on:
@@ -87,13 +91,12 @@ services:
       retries: 5
       start_period: 30s
   memory_vault_tools:
-    image: memory_vault_tools:latest
+    image: memory_vault_tools:${MEMORY_VAULT_VERSION:-1.1.0}
     build:
       context: .
       dockerfile: tools-server/Dockerfile
       tags:
-        - memory_vault_tools:latest
-    pull_policy: build
+        - memory_vault_tools:${MEMORY_VAULT_VERSION:-1.1.0}
     container_name: memory-vault-tools
     restart: unless-stopped
     depends_on:

@@ -18,9 +18,19 @@ Usage:
 
 import argparse
 import json
+import os
 import sys
 
 import httpx
+
+# Result-count ceilings come from the SAME env vars the server reads
+# (SEARCH_RESULTS_INITIAL / SEARCH_RESULTS_MORE), not a hard-coded number.
+# These were previously fixed at 3, which failed against the current default of
+# 5 — the assertion was testing a stale guess rather than the actual contract
+# ("never return more than configured"). Reading the config means the check
+# follows the deployment instead of drifting from it.
+EXPECTED_INITIAL = int(os.getenv("SEARCH_RESULTS_INITIAL", "5"))
+EXPECTED_MORE = int(os.getenv("SEARCH_RESULTS_MORE", "5"))
 
 
 def init_session(base_url: str) -> str:
@@ -176,7 +186,9 @@ def main():
 
         report.check(isinstance(results, list), "Response is a list")
         report.check(len(results) > 0, f"Returned at least 1 result (got {len(results)})")
-        report.check(len(results) <= 3, f"Returned at most 3 results (got {len(results)})")
+        report.check(len(results) <= EXPECTED_INITIAL,
+                     f"Returned at most SEARCH_RESULTS_INITIAL={EXPECTED_INITIAL} "
+                     f"results (got {len(results)})")
 
         if results:
             first = results[0]
@@ -212,7 +224,9 @@ def main():
         call_id += 1
 
         report.check(isinstance(more_results, list), "Response is a list")
-        report.check(len(more_results) <= 3, f"Returned at most 3 results (got {len(more_results)})")
+        report.check(len(more_results) <= EXPECTED_MORE,
+                     f"Returned at most SEARCH_RESULTS_MORE={EXPECTED_MORE} "
+                     f"results (got {len(more_results)})")
 
         if more_results:
             more_parent_ids = {r.get("parent_id") for r in more_results}

@@ -34,6 +34,23 @@ artifact — see the known issue under 1.0.0 for why that distinction matters.
   with fake backends (no network, no live services). Runs in the MCP container.
 - `CHANGELOG.md` (this file).
 
+### Changed — operational, read before upgrading
+- **Images are now version-tagged instead of `:latest`.** `docker-compose.yaml` references
+  `memory_vault_mcp:${MEMORY_VAULT_VERSION:-1.1.0}` (same for the tools image), and
+  `pull_policy: build` was removed so `up` no longer rebuilds implicitly. Set
+  `MEMORY_VAULT_VERSION` in `.env`, build deliberately with `docker compose build`, then
+  `docker compose up -d`. Rolling back becomes a one-line `.env` change plus `up -d`, with
+  no rebuild — provided the older image still exists locally, so tag it before you replace it:
+  `docker tag memory_vault_mcp:latest memory_vault_mcp:1.0.0`.
+- **Every dependency is now capped at the next major** (`pyproject.toml`,
+  `automated_tests/requirements*.txt`, `diagnostics/requirements.txt`). One deliberate
+  exception: `cryptography` in `pipeline/requirements.txt` stays uncapped, because freezing a
+  security library on an old major to avoid a hypothetical break is the worse trade — the
+  reasoning is recorded in that file.
+- `diagnostics/mcp_diagnostic_test.py` now reads `SEARCH_RESULTS_INITIAL` /
+  `SEARCH_RESULTS_MORE` instead of asserting a hard-coded ceiling of 3, which had been failing
+  against the configured default of 5.
+
 ### Fixed
 - **Pinned `mcp[cli]` to `<2`.** See the known issue under 1.0.0 — without this, a fresh
   `docker compose build` produces an image that crashes on startup.

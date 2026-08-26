@@ -5,5 +5,7 @@
 #   python3 -m venv automated_tests/.venv
 #   automated_tests/.venv/bin/pip install -r automated_tests/requirements.txt -r automated_tests/requirements-auth.txt
 #   automated_tests/.venv/bin/python automated_tests/auth_concurrency_test.py
-joserfc>=1.0.0
-mcp[cli]>=1.12.0
+# Bounds mirror mcp-server/pyproject.toml — mcp 2.x renamed FastMCP, so the
+# unbounded form installs an SDK auth.py cannot import.
+joserfc>=1.0.0,<2
+mcp[cli]>=1.12.0,<2
