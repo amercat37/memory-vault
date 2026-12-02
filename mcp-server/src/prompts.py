@@ -42,11 +42,11 @@ is visible through any read tool until the next nightly run processes it.
 ## Tools
 
 **search_notes(query, vault_filter?, root?, category?, include_archive?, ctime_from?, ctime_to?, mtime_from?, mtime_to?)**
-Semantic search returning the 3 most relevant note passages (~1,000 tokens each).
+Semantic search returning the 5 most relevant note passages (~1,000 tokens each).
 Use this first whenever the user asks about something they may have written about,
 or when personal context would improve your answer. Phrase queries naturally —
 "did I visit the doctor in June 2026" not keywords. Results include a similarity
-score; judge relevance by content, not score alone. If 3 results aren't enough,
+score; judge relevance by content, not score alone. If 5 results aren't enough,
 call search_notes_more with the exact same query text and the exact same scope
 and date filters.
 
@@ -80,11 +80,14 @@ omitted (e.g. ctime_from alone means "on or after," no upper bound).
 Omit all four to search with no date restriction.
 
 **search_notes_more(query, vault_filter?, root?, category?, include_archive?, ctime_from?, ctime_to?, mtime_from?, mtime_to?)**
-Returns the next 3 results beyond search_notes. Must use the EXACT SAME query
+Returns the next 5 results beyond search_notes. Must use the EXACT SAME query
 text AND the exact same vault_filter/root/category/include_archive/date filters
 used in the search_notes call — changing any of these reshuffles the full
 ranking, making "more" meaningless. Returns empty list when no more results
-exist; this is normal, not an error.
+exist; this is normal, not an error. This returns ONE extra page only
+(results 6–10). Calling it again with the same query returns the same 5
+results, not the next ones. If you need a whole note, call get_note with its
+doc_id instead of paging.
 
 **get_note(doc_id)**
 Fetches the full SANITIZED text of a specific note by doc_id, from the
@@ -150,7 +153,7 @@ After saving, consider whether any Briefs/ files need updating.
 
 - User asks about their past or personal context → search_notes first
 - General question where personal context helps → search_notes first
-- 3 results weren't enough → search_notes_more (exact same query)
+- 5 results weren't enough → search_notes_more (exact same query)
 - Already have a doc_id, need full text → get_note
 - Exploring what notes exist in an area → list_notes_by_metadata
 - End of meaningful conversation → save_chat_history, then consider update_project_note

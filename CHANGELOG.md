@@ -6,6 +6,20 @@ this project uses [Semantic Versioning](https://semver.org/).
 Versions here are **git tags**. Note that a tag captures *source*, not the built
 artifact — see the known issue under 1.0.0 for why that distinction matters.
 
+## [1.1.2] — 2026-12-02
+
+### Fixed
+- **The `memory_vault_system` prompt said search returns 3 results; it returns 5.** Four
+  places in `prompts.py` now say 5, matching `SEARCH_RESULTS_INITIAL` /
+  `SEARCH_RESULTS_MORE`. `diagnostics/search_test.py` also asked for 3 (`TOP_K`); it now
+  asks for 5. (Its `0.7` score threshold is unchanged.)
+- **`search_notes_more` now says it returns one extra page only.** Its tool description
+  and the prompt state that it returns results 6–10, that calling it again with the same
+  query returns the same 5, and that a whole note should be read with `get_note`. ChatGPT
+  had been calling it repeatedly and getting the same results back — a side effect of
+  `get_note` returning `{}` there before 1.1.1. Text only: no change to search logic,
+  parameters or response format.
+
 ## [1.1.1] — 2026-12-02
 
 ### Fixed
