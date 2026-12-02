@@ -1,6 +1,6 @@
 import logging
 import traceback
-from typing import Optional
+from typing import Any, Optional
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
@@ -13,7 +13,7 @@ logger = logging.getLogger("memory-vault-mcp")
 def register_note_tools(mcp: FastMCP, vault: VaultFetcher) -> None:
 
     @mcp.tool()
-    async def get_note(doc_id: str) -> dict:
+    async def get_note(doc_id: str) -> dict[str, Any]:
         """Fetch the full SANITIZED text of a specific note by its doc_id.
 
         Reads exclusively from the processed pipeline archive — never the
@@ -109,7 +109,7 @@ def register_note_tools(mcp: FastMCP, vault: VaultFetcher) -> None:
     async def update_project_note(
         doc_id: str,
         content: str,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """Update an existing brief in llm-memory/Briefs/.
 
         Use this to append new context, update status, or record decisions
