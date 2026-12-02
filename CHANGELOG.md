@@ -6,7 +6,7 @@ this project uses [Semantic Versioning](https://semver.org/).
 Versions here are **git tags**. Note that a tag captures *source*, not the built
 artifact — see the known issue under 1.0.0 for why that distinction matters.
 
-## [1.1.1] — unreleased
+## [1.1.1] — 2026-12-02
 
 ### Fixed
 - **`get_note`, `update_project_note` and `save_chat_history` returned `{}` in ChatGPT.**
