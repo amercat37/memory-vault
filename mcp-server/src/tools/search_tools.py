@@ -143,6 +143,10 @@ def register_search_tools(mcp: FastMCP, vault: VaultFetcher) -> None:
         changing the query text — changes the candidate set and reshuffles the
         ranking, so the "more" results won't be a true continuation.
 
+        This returns ONE extra page only (results 6–10). Calling it again with
+        the same query returns the same 5 results, not the next ones. If you
+        need a whole note, call get_note with its doc_id instead of paging.
+
         Returns an empty list if there are no more relevant passages for this
         query (and filters) in the vault. This is normal, not an error.
 

@@ -6,7 +6,7 @@ Embeds a question and searches Qdrant for matching parent chunks.
 Fetches matching parent content from pipeline-state and prints results.
 
 Mirrors the production search behavior the MCP server's search_notes
-tool will use: top 3 results, score_threshold 0.7.
+tool will use: top 5 results, score_threshold 0.7.
 
 Usage:
   ./search_test.py "what medication am I taking"
@@ -52,7 +52,7 @@ OPENAI_API_KEY     = read_secret("OPENAI_API_KEY", default="")
 MCP_USER           = os.environ["MCP_USER"]
 MCP_PASSWORD       = read_secret("MCP_PASSWORD")
 
-TOP_K            = 3     # number of results to return — matches MCP search_notes design
+TOP_K            = 5     # number of results to return — matches MCP search_notes design
 SCORE_THRESHOLD  = 0.7   # matches production threshold
 
 # ---------------------------------------------------------------------------

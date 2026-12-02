@@ -61,7 +61,7 @@ services:
     # artifact to roll back to. MEMORY_VAULT_VERSION lives in .env so a
     # rollback is one line + `docker compose up -d`, with no rebuild.
     # Build a new version deliberately: `docker compose build memory_vault_mcp`.
-    image: memory_vault_mcp:${MEMORY_VAULT_VERSION:-1.1.1}
+    image: memory_vault_mcp:${MEMORY_VAULT_VERSION:-1.1.2}
     build:
       # Repo root so the Dockerfile can COPY automated_tests/auth_concurrency_test.py
       # (the auth regression test) into the image. A .dockerignore keeps the
@@ -69,7 +69,7 @@ services:
       context: .
       dockerfile: mcp-server/Dockerfile
       tags:
-        - memory_vault_mcp:${MEMORY_VAULT_VERSION:-1.1.1}
+        - memory_vault_mcp:${MEMORY_VAULT_VERSION:-1.1.2}
     container_name: memory-vault-mcp
     restart: unless-stopped
     depends_on:
@@ -91,12 +91,12 @@ services:
       retries: 5
       start_period: 30s
   memory_vault_tools:
-    image: memory_vault_tools:${MEMORY_VAULT_VERSION:-1.1.1}
+    image: memory_vault_tools:${MEMORY_VAULT_VERSION:-1.1.2}
     build:
       context: .
       dockerfile: tools-server/Dockerfile
       tags:
-        - memory_vault_tools:${MEMORY_VAULT_VERSION:-1.1.1}
+        - memory_vault_tools:${MEMORY_VAULT_VERSION:-1.1.2}
     container_name: memory-vault-tools
     restart: unless-stopped
     depends_on:
