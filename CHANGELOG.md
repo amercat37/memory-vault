@@ -6,7 +6,33 @@ this project uses [Semantic Versioning](https://semver.org/).
 Versions here are **git tags**. Note that a tag captures *source*, not the built
 artifact — see the known issue under 1.0.0 for why that distinction matters.
 
-## [1.1.0] — unreleased
+## [1.1.1] — unreleased
+
+### Fixed
+- **`get_note`, `update_project_note` and `save_chat_history` returned `{}` in ChatGPT.**
+  The three tools were annotated `-> dict`. With a bare `dict`, the MCP SDK advertises no
+  `outputSchema` and sends no `structuredContent` — only a JSON text block. Claude reads the
+  text block and was unaffected; ChatGPT reads `structuredContent` and showed `{}`, even
+  though the server had built and sent the full note (confirmed in the server log: 44,292
+  chars returned for a call ChatGPT displayed as `{}`). The annotations are now
+  `-> dict[str, Any]`, which makes the SDK emit both. The text block is unchanged, so
+  Claude sees exactly what it saw before. The other three tools (`list[dict]`) already
+  emitted structured output.
+  - `get_note`'s "not sanitized yet" / integrity paths still *return* `{"error": ...}`
+    rather than raising; that object now arrives as structured data too, not as `{}`.
+
+### Added
+- `automated_tests/mcp_tool_contract_test_suite.py` — 42 protocol-level assertions. It
+  registers the real tool modules on a FastMCP server and calls them through a real MCP
+  client session (in-memory transport, fake vault, no live services), checking that every
+  tool advertises an `outputSchema`, returns `structuredContent` equal to the vault result,
+  still returns the text block, surfaces raised errors as `isError`, and round-trips a
+  ~45 KB note intact. Includes an SDK canary that fails if a bare `-> dict` ever starts
+  producing structured output, so a future SDK change can't silently alter this contract.
+  The existing suites call the vault functions as plain Python, so none of them could see
+  what goes over the wire. Fails 12 checks against 1.1.0; passes 42/42 on 1.1.1.
+
+## [1.1.0] — 2026-08-26
 
 ### Added
 - **Optional OpenTelemetry tracing for the MCP server**, annotated with OpenInference

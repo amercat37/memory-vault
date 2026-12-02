@@ -1,6 +1,6 @@
 import logging
 import traceback
-from typing import Optional
+from typing import Any, Optional
 
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.exceptions import ToolError
@@ -20,7 +20,7 @@ def register_conversation_tools(mcp: FastMCP, vault: VaultFetcher) -> None:
         title: Optional[str] = None,
         tags: Optional[list] = None,
         date: Optional[str] = None,
-    ) -> dict:
+    ) -> dict[str, Any]:
         """Save this conversation to the llm-memory vault for future reference.
 
         Writes the conversation to Conversations/<year>/<month>/<day>/<name>.md

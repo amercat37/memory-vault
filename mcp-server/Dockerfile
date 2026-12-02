@@ -24,6 +24,11 @@ COPY automated_tests/auth_concurrency_test.py ./automated_tests/auth_concurrency
 # which only this image has.
 COPY automated_tests/telemetry_test_suite.py ./automated_tests/telemetry_test_suite.py
 
+# mcp_tool_contract_test_suite.py: protocol-level checks (outputSchema +
+# structuredContent for every tool) through a real MCP client session — needs
+# the mcp SDK, which only this image has.
+COPY automated_tests/mcp_tool_contract_test_suite.py ./automated_tests/mcp_tool_contract_test_suite.py
+
 EXPOSE 8000
 
 CMD ["python", "src/server.py"]
